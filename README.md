@@ -25,7 +25,12 @@ Other AI tools that read the shared skill format (`SKILL.md`) can use the folder
 - `.claude-plugin/plugin.json`: the plugin. `.claude-plugin/marketplace.json`: a marketplace with just this plugin, so this folder can be installed on its own.
 - `skills/create-visualization/`: the create skill, with the rules in `references/rules.md` and the guide to converting artifacts in `references/converting-artifacts.md`.
 - `skills/review-visualization/`: the review skill, with a copy of the same `references/rules.md`.
+- `LICENSE`: the MIT license.
 
 ## Keeping the rules up to date
 
 The rules come from the site's real checks: the upload checks (`core/upload.ts`, `core/file-types.ts`, `core/zip.ts`), the content sandbox (`core/content-headers.ts`) and saving progress (`core/progress.ts`). When any of these change, change `skills/create-visualization/references/rules.md` and copy it over the review skill's copy. The site's tests (`tests/unit/plugin.test.ts`) fail when the rules' limits, file types or library hosts no longer match the code, or the two copies differ. Raise the version in `plugin.json` with each change, so installed copies update.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
