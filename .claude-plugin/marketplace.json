@@ -1,12 +1,12 @@
 {
   "name": "artifakti",
-  "description": "The Artifakti plugin: create and review interactive learning visualizations.",
+  "description": "The Artifakti plugin: create interactive learning visualizations.",
   "owner": { "name": "Artifakti" },
   "plugins": [
     {
       "name": "artifakti",
       "source": "./",
-      "description": "Create interactive learning visualizations that follow Artifakti's rules, and review them before publishing."
+      "description": "Create interactive learning visualizations that follow Artifakti's rules."
     }
   ]
 }

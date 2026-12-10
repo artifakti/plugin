@@ -148,7 +148,7 @@ If you are a subagent, return the path of the upload file and the suggested deta
    - **Category:** a path such as `Mathematics › Geometry`, to search for in the form's category list
    - **Tags:** three to six, lowercase
    - **Made with:** the AI tool used
-4. Mention anything the user should check themselves, such as facts you couldn't verify, and suggest running the review-visualization skill before publishing.
+4. Mention anything the user should check themselves, such as facts you couldn't verify, before publishing.
 
 ## 7. Reply
 
