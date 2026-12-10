@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{SEARCH}}">
+{{FONTS}}
+<style>
+/* Shell: layout, learning center, controls. Page look lives in the theme block below. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#14161a,#eceef2);--muted:light-dark(#5b6170,#a3a9b6);--line:light-dark(#dde1e8,#2a2f3a);--panel:light-dark(#f3f5f8,#181b22);--accent:light-dark(#1f5fff,#7ea2ff);--accent2:light-dark(#e2483d,#ff8a80);--accent3:light-dark(#0e9f6e,#4fd1a1);--on-accent:#fff;--display:system-ui,-apple-system,"Segoe UI",sans-serif;--text:system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,54px)}
+h2{font-size:clamp(25px,3.4vw,34px);margin-top:.2em}
+h3{font-size:19px;letter-spacing:-.01em}
+p{margin:0 0 1em}
+a{color:var(--accent)}
+.band{padding-block:clamp(28px,5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px),calc((100% - 1180px) / 2));padding-right:max(5vw,16px,env(safe-area-inset-right,0px),calc((100% - 1180px) / 2))}
+.band+.band{border-top:1px solid var(--line)}
+.prose{max-width:68ch}
+.lede{font-size:clamp(18px,2.2vw,21px);max-width:60ch}
+.duo{display:grid;gap:clamp(20px,3vw,40px);align-items:start}
+@media(min-width:900px){.duo{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.duo.flip>:first-child{order:2}}
+.aside{background:var(--panel);border-radius:14px;padding:16px 18px;margin:0 0 1em}
+.aside>:last-child{margin-bottom:0}
+.hint{font-size:14px;color:var(--muted);margin-top:-.4em}
+.deeper{border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin:0 0 1em}
+.deeper summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.deeper[open]{padding-bottom:12px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--accent2) 16%,transparent);color:var(--ink);margin-right:6px;vertical-align:2px}
+.recap{padding-left:1.2em}
+.recap li{margin-bottom:.4em}
+.src{font-size:14px;color:var(--muted)}
+.src ol{padding-left:1.2em}
+/* inline term */
+.t{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline dotted color-mix(in srgb,var(--accent) 70%,transparent);text-decoration-thickness:2px;text-underline-offset:3px}
+.t:hover{color:var(--accent)}
+.t:focus-visible,.btn:focus-visible,.seg label:focus-within,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+/* visualizations */
+.viz{margin:0;background:var(--panel);border-radius:18px;padding:clamp(10px,1.6vw,16px);display:grid;gap:12px}
+.stage{position:relative;height:clamp(260px,58vw,440px);border-radius:12px;overflow:hidden;background:var(--bg);touch-action:pan-y}
+.stage>svg,.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage svg text{font:14px var(--text);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.read{position:absolute;left:12px;top:10px;margin:0;font:600 15px/1.3 var(--text);background:color-mix(in srgb,var(--bg) 86%,transparent);padding:4px 9px;border-radius:8px;pointer-events:none}
+.read b{font-size:20px;font-variant-numeric:tabular-nums}
+/* a 3D stage has the zoom buttons at the top right (10 px + 44 px + a gap): the read-out wraps before it reaches them */
+.stage:has(.zoom) .read{max-width:calc(100% - 76px)}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;flex:1 1 220px;font-size:15px}
+@media(max-width:520px){.ctl{flex-basis:100%}}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;min-width:4.5ch;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);box-shadow:0 1px 3px #0004}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.sw input{-webkit-appearance:none;appearance:none;width:46px;height:28px;border-radius:99px;background:color-mix(in srgb,var(--ink) 22%,transparent);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--bg);transition:transform .15s}
+.sw input:checked{background:var(--accent)}
+.sw input:checked::after{transform:translateX(18px)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.seg label{min-height:44px;padding:0 14px;display:flex;align-items:center;font-size:15px;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:var(--on-accent)}
+.btn{font:600 15px var(--text);min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:active{transform:translateY(1px)}
+figcaption{font-size:15px;color:var(--muted)}
+figcaption b{color:var(--ink)}
+.err{position:absolute;inset:auto 12px 12px;margin:0;color:var(--accent2);font-size:14px}
+/* 3D stage (V.scene3d): studio backdrop, zoom buttons, labels pinned to 3D points */
+.s3d{background:radial-gradient(ellipse at 50% 28%,light-dark(#ffffff,#1d2733),light-dark(#d9e0e8,#080c12) 78%)}
+.s3d canvas{cursor:grab;touch-action:pan-y}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);font:600 22px/1 var(--text);cursor:pointer}
+.zoom button:hover{background:var(--bg)}
+.zoom button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lbl{position:absolute;left:0;top:0;pointer-events:none;font:600 13px/1.2 var(--text);color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 7px;border-radius:6px;white-space:nowrap}
+.read .sub{display:block;font-size:14px;font-weight:500;color:var(--muted)}
+.read .sub:empty{display:none}
+/* learning center */
+.lc-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:20;font:600 15px var(--text);min-height:48px;padding:0 18px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);box-shadow:0 4px 18px #0003;cursor:pointer;display:flex;align-items:center;gap:8px}
+/* phone: each band ends with a 72 px gap (round button 48 px + 16 px offset + margin), so a band's last line can scroll clear of it */
+@media(max-width:520px){.band{padding-bottom:72px}}
+.lc-fab #lc-n{background:var(--accent);color:var(--on-accent);border-radius:99px;padding:1px 8px;font-size:13px}
+.lc-ico{width:18px;height:18px;flex:none}
+/* phone: a round button with the icon and the count; the label stays for screen readers */
+@media(max-width:600px){.lc-fab{width:48px;min-height:48px;padding:0;justify-content:center;gap:0}.lc-fab .lc-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.lc-fab #lc-n{position:absolute;top:-4px;right:-4px;font-size:12px;padding:1px 6px}.lc-ico{width:22px;height:22px}}
+.lc-back{position:fixed;inset:0;z-index:30;background:#0006;opacity:0;pointer-events:none;transition:opacity .2s}
+.lc{position:fixed;top:0;right:0;bottom:0;z-index:31;width:min(420px,100vw);background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s;padding-top:env(safe-area-inset-top,0px)}
+.lc-on .lc{transform:none;visibility:visible;transition:transform .25s}
+.lc-on .lc-back{opacity:1;pointer-events:auto}
+.lc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 8px}
+.lc-head h2{font-size:22px;margin:0}
+.lc-x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.lc-q{margin:0 16px 8px;font:16px var(--text);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.lc-list{list-style:none;margin:0;padding:4px 16px 32px;overflow-y:auto;overscroll-behavior:contain;flex:1}
+.lc-list li{padding:14px 12px;border-radius:12px;margin-bottom:4px;transition:background .6s}
+.lc-list li.hit{background:color-mix(in srgb,var(--accent) 16%,transparent);transition:none}
+.lc-list h3{margin:0 0 4px}
+.lc-list p{font-size:15px;margin:0 0 6px}
+.lc-list .ex{color:var(--muted)}
+.lc-see{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--muted);align-items:center}
+.lc-see button{font:14px var(--text);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 11px;cursor:pointer}
+.lc-none{color:var(--muted);font-size:15px}
+@media(prefers-reduced-motion:reduce){.lc,.lc-back,.sw input,.sw input::after{transition:none}}
+</style>
+<style>
+{{THEME_CSS}}
+</style>
+</head>
+<body>
+<main>
+{{BODY}}
+</main>
+<button class="lc-fab" id="lc-open" type="button" aria-controls="lc" aria-expanded="false"><svg class="lc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.6 4.8 6.6 4.4 3 5v13.5c3.6-.6 6.6-.2 9 1.5 2.4-1.7 5.4-2.1 9-1.5V5c-3.6-.6-6.6-.2-9 1.5zM12 6.5V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="lc-txt">Learning center</span> <span id="lc-n"></span></button>
+<div class="lc-back" id="lc-back"></div>
+<aside class="lc" id="lc" role="dialog" aria-modal="true" aria-labelledby="lc-h">
+  <div class="lc-head"><h2 id="lc-h">Learning center</h2><button class="lc-x" id="lc-x" type="button" aria-label="Close">&times;</button></div>
+  <input class="lc-q" id="lc-q" type="search" placeholder="Find a term" aria-label="Find a term" autocomplete="off">
+  <ol class="lc-list" id="lc-list"></ol>
+</aside>
+<script type="application/json" id="glossary">{{GLOSSARY_JSON}}</script>
+<script>
+{
+  const G = JSON.parse(document.getElementById('glossary').textContent);
+  const byId = new Map(G.map(g => [g.id, g]));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const root = document.documentElement, list = document.getElementById('lc-list'), q = document.getElementById('lc-q');
+  const fab = document.getElementById('lc-open'), x = document.getElementById('lc-x'), panel = document.getElementById('lc');
+  document.getElementById('lc-n').textContent = G.length;
+  list.innerHTML = G.map(g => `<li id="lc-${esc(g.id)}" data-s="${esc((g.term + ' ' + g.short).toLowerCase())}"><h3>${esc(g.term)}</h3><p>${esc(g.short)}</p>` +
+    (g.example ? `<p class="ex">Example: ${esc(g.example)}</p>` : '') +
+    ((g.see || []).filter(s => byId.has(s)).length ? `<div class="lc-see">See also ${(g.see || []).filter(s => byId.has(s)).map(s => `<button type="button" data-go="${esc(s)}">${esc(byId.get(s).term)}</button>`).join('')}</div>` : '') +
+    '</li>').join('') + '<li class="lc-none" id="lc-none" hidden>No term matches.</li>';
+  let back = null;
+  const show = id => {
+    const li = id && document.getElementById('lc-' + id);
+    if (!li) return;
+    if (li.hidden) { q.value = ''; filter(); }
+    li.scrollIntoView({block: 'start'});
+    li.classList.add('hit');
+    setTimeout(() => li.classList.remove('hit'), 900);
+  };
+  const open = id => {
+    if (!root.classList.contains('lc-on')) back = document.activeElement;
+    root.classList.add('lc-on');
+    fab.setAttribute('aria-expanded', 'true');
+    x.focus({preventScroll: true});
+    requestAnimationFrame(() => show(id));
+  };
+  const close = () => {
+    root.classList.remove('lc-on');
+    fab.setAttribute('aria-expanded', 'false');
+    if (back && back.focus) back.focus({preventScroll: true});
+  };
+  const filter = () => {
+    const s = q.value.trim().toLowerCase(); let n = 0;
+    list.querySelectorAll('li[data-s]').forEach(li => { li.hidden = !!s && !li.dataset.s.includes(s); if (!li.hidden) n++; });
+    document.getElementById('lc-none').hidden = n > 0;
+  };
+  fab.addEventListener('click', () => open());
+  const lede = document.querySelector('.lede');
+  if (lede && document.querySelector('.t')) lede.insertAdjacentHTML('afterend', '<p class="hint">Tap a dotted word to see what it means, or open the Learning center.</p>');
+  x.addEventListener('click', close);
+  document.getElementById('lc-back').addEventListener('click', close);
+  q.addEventListener('input', filter);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('lc-on')) close(); });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.t[data-t]');
+    if (t) { e.preventDefault(); open(t.dataset.t); return; }
+    const go = e.target.closest('[data-go]');
+    if (go) show(go.dataset.go);
+  });
+  panel.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = [...panel.querySelectorAll('button,input')].filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+}
+</script>
+<script>
+/* KIT: tools from kit/*.js register here; scene3d binds KIT.k to each scene, the kit block copies KIT.V onto V. */
+const KIT = window.KIT = window.KIT || {k: {}, V: {}};
+/* V: small helpers for the visualizations. See references/viz-patterns.md. */
+const V = (() => {
+  const probe = document.createElement('i');
+  probe.style.display = 'none';
+  document.body.append(probe);
+  const redraws = new Set();
+  const redrawAll = () => redraws.forEach(f => f());
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
+  new MutationObserver(redrawAll).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Resolved colour of a CSS variable (canvas cannot read light-dark() or var()).
+  const color = name => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color; };
+  // Size a <canvas> or <svg> to its box and call draw(ctxOrSvg, W, H) on resize, theme change and s.redraw().
+  function stage(el, draw) {
+    const isC = el.tagName === 'CANVAS', ctx = isC ? el.getContext('2d') : null;
+    const s = {W: 0, H: 0, el, ctx};
+    s.redraw = () => {
+      if (!s.W || !s.H) return;
+      if (isC) { const d = devicePixelRatio || 1; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, s.W, s.H); }
+      draw(isC ? ctx : el, s.W, s.H);
+    };
+    const fit = () => {
+      const r = el.getBoundingClientRect(); s.W = r.width; s.H = r.height;
+      if (isC) { const d = devicePixelRatio || 1; el.width = Math.round(s.W * d); el.height = Math.round(s.H * d); }
+      s.redraw();
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    redraws.add(s.redraw);
+    return s;
+  }
+  // Animation loop that runs only while playing and on screen. tick(dt) gets seconds since last frame.
+  function anim(fig, tick, autoplay = true) {
+    let on = false, vis = true, raf = 0, last = 0;
+    const btn = fig.querySelector('[data-act=play]');
+    const loop = t => { raf = 0; if (!on || !vis) return; const dt = last ? Math.min((t - last) / 1000, 0.05) : 0; last = t; tick(dt); raf = requestAnimationFrame(loop); };
+    const kick = () => { if (on && vis && !raf) { last = 0; raf = requestAnimationFrame(loop); } };
+    const set = v => { on = v; if (btn) { btn.textContent = v ? 'Pause' : 'Play'; btn.setAttribute('aria-pressed', String(v)); } kick(); };
+    const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); });
+    io.observe(fig);
+    if (btn) btn.addEventListener('click', () => set(!on));
+    set(autoplay && !reduce);
+    return {play: () => set(true), pause: () => set(false), get on() { return on; }};
+  }
+  // Read every input in fig as {name: value}; call onChange(values) on load, on input and on reset.
+  function controls(fig, onChange) {
+    const ins = [...fig.querySelectorAll('input,select')];
+    const init = ins.map(i => [i, i.type === 'checkbox' || i.type === 'radio' ? i.checked : i.value]);
+    const get = () => {
+      const o = {};
+      for (const i of ins) {
+        const k = i.name || i.id;
+        if (i.type === 'checkbox') o[k] = i.checked;
+        else if (i.type === 'radio') { if (i.checked) o[k] = i.value; }
+        else o[k] = (i.type === 'range' || i.type === 'number') ? +i.value : i.value;
+      }
+      return o;
+    };
+    const outs = () => fig.querySelectorAll('output[for]').forEach(o => {
+      const i = document.getElementById(o.getAttribute('for'));
+      if (!i) return;
+      const dp = o.dataset.dp ? +o.dataset.dp : 0, u = o.dataset.unit || '';
+      o.textContent = (+i.value).toLocaleString('en-US', {minimumFractionDigits: dp, maximumFractionDigits: dp}) + u;
+    });
+    const fire = () => { outs(); onChange(get()); };
+    fig.addEventListener('input', fire);
+    const rb = fig.querySelector('[data-act=reset]');
+    if (rb) rb.addEventListener('click', () => { init.forEach(([i, v]) => { if (i.type === 'checkbox' || i.type === 'radio') i.checked = v; else i.value = v; }); fire(); });
+    fire();
+    return get;
+  }
+  // Run one visualization; an error stays inside its own figure.
+  function viz(id, fn) {
+    const fig = document.getElementById(id);
+    if (!fig) { console.error('explain-viz: no figure #' + id); return; }
+    try { fn(fig); } catch (e) {
+      console.error('explain-viz: ' + id + ' failed', e);
+      const st = fig.querySelector('.stage');
+      if (st) st.insertAdjacentHTML('beforeend', '<p class="err">This picture did not load.</p>');
+    }
+  }
+  // Drag on a stage: only a press that hit() accepts stops the page scroll; move(x, y) gets stage coordinates.
+  function drag(el, {hit = () => true, move, end} = {}) {
+    let on = false;
+    const xy = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    el.addEventListener('touchstart', e => { const t = e.touches[0], r = el.getBoundingClientRect(); if (hit(t.clientX - r.left, t.clientY - r.top)) e.preventDefault(); }, {passive: false});
+    el.addEventListener('pointerdown', e => { const [x, y] = xy(e); if (!hit(x, y)) return; on = true; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; move && move(x, y); });
+    el.addEventListener('pointermove', e => { const [x, y] = xy(e); if (on) { move && move(x, y); } else el.style.cursor = hit(x, y) ? 'grab' : ''; });
+    const stop = () => { if (!on) return; on = false; el.style.cursor = ''; end && end(); };
+    el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop);
+  }
+  // 3D scene in fig's <canvas> with three.js: studio light and reflections, soft shadows, orbit (drag, wheel, pinch),
+  // +/-/reset zoom buttons, labels pinned to 3D points, and part builders. See references/viz-patterns.md §9.
+  function scene3d(fig, o = {}) {
+    const T = window.THREE;
+    if (!T) throw new Error('three.js did not load');
+    const cv = fig.querySelector('canvas'), st = fig.querySelector('.stage');
+    st.classList.add('s3d');
+    const v3 = a => a && a.isVector3 ? a.clone() : new T.Vector3(...(a || [0, 0, 0]));
+    const r = new T.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
+    r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping;
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    const scene = new T.Scene(), tgt = v3(o.target), homeTarget = tgt.clone(), R0 = o.radius || 8;
+    // studio reflections: a sky-to-floor gradient sphere with three bright panels, pre-filtered once
+    {
+      const pm = new T.PMREMGenerator(r), es = new T.Scene(), g = new T.SphereGeometry(40, 32, 16), p = g.attributes.position, cols = [];
+      for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 40, k = y > 0 ? [0.75 + 0.25 * y, 0.8 + 0.2 * y, 0.88 + 0.12 * y] : [0.32 + 0.3 * (1 + y), 0.31 + 0.3 * (1 + y), 0.3 + 0.3 * (1 + y)]; cols.push(...k); }
+      g.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+      es.add(new T.Mesh(g, new T.MeshBasicMaterial({vertexColors: true, side: T.BackSide})));
+      const lm = new T.MeshBasicMaterial(); lm.color.setRGB(6, 6, 6);
+      [[0, 30, 0, 18, 18], [25, 12, 10, 8, 14], [-22, 8, -15, 10, 6]].forEach(([x, y, z, w, h]) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), lm); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); });
+      scene.environment = pm.fromScene(es, 0.035).texture; pm.dispose();
+    }
+    const cam = new T.PerspectiveCamera(o.fov || 32, 1, 0.05, 1000);
+    scene.add(new T.HemisphereLight(0xffffff, 0x445060, 0.35));
+    const sz = o.shadow || R0 * 0.45, sun = new T.DirectionalLight(0xffffff, 1.6);
+    sun.position.set(tgt.x + sz * 0.8, tgt.y + sz * 1.6, tgt.z + sz * 1.1); sun.target.position.copy(tgt);
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.radius = 4;
+    Object.assign(sun.shadow.camera, {left: -sz * 1.5, right: sz * 1.5, top: sz * 1.5, bottom: -sz * 1.5, near: 0.1, far: sz * 8});
+    scene.add(sun, sun.target);
+    if (o.floorY !== null) {     // invisible floor that only catches shadows; pass floorY: null for none
+      const f = new T.Mesh(new T.CircleGeometry(sz * 2.5, 64), new T.ShadowMaterial({opacity: 0.22}));
+      f.rotation.x = -Math.PI / 2; f.position.y = o.floorY || 0; f.receiveShadow = true; scene.add(f);
+    }
+    const home = {th: o.theta ?? 0.5, ph: o.phi ?? 1.2, rad: R0}, cv3 = Object.assign({}, home);
+    let W = 0, H = 0;
+    const k = {T, scene, cam, renderer: r, sun, labels: [], before: null, _pre: [], get W() { return W; }, get H() { return H; }};
+    const place = () => {
+      const wide = o.wide || 1.25, f = cam.aspect < wide ? Math.min(1.9, wide / cam.aspect) : 1, d = cv3.rad * f;   // keep the width in view on a narrow stage
+      cam.position.set(tgt.x + d * Math.sin(cv3.ph) * Math.sin(cv3.th), tgt.y + d * Math.cos(cv3.ph), tgt.z + d * Math.sin(cv3.ph) * Math.cos(cv3.th));
+      cam.lookAt(tgt);
+    };
+    const tmp = new T.Vector3();
+    k.render = () => {
+      if (!W || !H) return;
+      place(); if (k.before) k.before(); k._pre.forEach(f => f());
+      r.render(scene, cam);
+      // labels: projected to the screen, then nudged off the read-out, the zoom buttons, a legend and the labels placed before them
+      // box sizes are read every 20th frame only, so a running scene does not force a layout each frame
+      if (!k._keep || ++k._kf % 20 === 0) k._keep = [...st.querySelectorAll('.read, .zoom, .legend')].filter(e => e.offsetWidth).map(e => [e.offsetLeft - 4, e.offsetTop - 4, e.offsetWidth + 8, e.offsetHeight + 8]);
+      k._kf = k._kf || 0;
+      const keep = k._keep.slice();
+      const hit = (x, y, w, h) => keep.find(o => x < o[0] + o[2] && o[0] < x + w && y < o[1] + o[3] && o[1] < y + h);
+      for (const L of k.labels) {
+        tmp.copy(L.at); if (L.obj) L.obj.localToWorld(tmp);
+        tmp.project(cam);
+        const on = (!L.show || L.show()) && tmp.z < 1;
+        L.el.style.display = on ? '' : 'none';
+        if (!on) continue;
+        if (!L.w || L.t !== L.el.textContent) { L.t = L.el.textContent; L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; }   // re-measure only when the text changes
+        const w = L.w, h = L.h;
+        let x = clamp((tmp.x * 0.5 + 0.5) * W - w / 2, 2, W - w - 2), y = clamp((-tmp.y * 0.5 + 0.5) * H - h / 2, 2, H - h - 2);
+        for (let i = 0, o; i < 6 && (o = hit(x, y, w, h)); i++) {
+          // move the short way out: left of a box on the right half, else below it
+          if (o[0] > W / 2 && o[0] - w - 2 > 2) x = o[0] - w - 2; else y = o[1] + o[3] + 2;
+        }
+        keep.push([x - 2, y - 2, w + 4, h + 4]);
+        L.el.style.transform = `translate(${x}px,${y}px)`;
+      }
+    };
+    // label(text, point, obj?, show?): an HTML tag at a 3D point (in obj's local space if obj is given); returns the element
+    k.label = (text, at, obj, show) => { const el = document.createElement('span'); el.className = 'lbl'; el.textContent = text; st.append(el); k.labels.push({el, at: v3(at), obj, show}); return el; };
+    new ResizeObserver(() => { W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return; r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); k.render(); }).observe(cv);
+    redraws.add(k.render);
+    const zoom = f => { cv3.rad = clamp(cv3.rad * f, R0 * 0.25, R0 * 2.2); k.render(); };
+    k.reset = () => { Object.assign(cv3, home); tgt.copy(homeTarget); k.render(); };
+    if (!st.querySelector('.zoom')) st.insertAdjacentHTML('beforeend', '<div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="reset" aria-label="Reset the view">&#8634;</button></div>');
+    st.querySelector('.zoom').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; b.dataset.z === 'in' ? zoom(0.8) : b.dataset.z === 'out' ? zoom(1.25) : k.reset(); });
+    cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
+    const ray = new T.Raycaster(), ndc = new T.Vector2();
+    k.ray = (x, y) => { ndc.set(x / W * 2 - 1, -(y / H) * 2 + 1); ray.setFromCamera(ndc, cam); return ray; };
+    // o.grab(ray) says if a press starts on a draggable part; then o.drag(ray) gets every move instead of the orbit
+    const pts = new Map(); let pinch = 0, grabbed = false;
+    const xy = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    cv.addEventListener('touchstart', e => {
+      if (e.touches.length > 1) { e.preventDefault(); return; }
+      if (o.grab) { const [x, y] = xy(e.touches[0]); if (o.grab(k.ray(x, y))) e.preventDefault(); }
+    }, {passive: false});
+    cv.addEventListener('pointerdown', e => {
+      const [x, y] = xy(e); pts.set(e.pointerId, [x, y]); cv.setPointerCapture(e.pointerId);
+      grabbed = pts.size === 1 && !!o.grab && !!o.grab(k.ray(x, y));
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+      cv.style.cursor = 'grabbing';
+    });
+    cv.addEventListener('pointermove', e => {
+      const [x, y] = xy(e);
+      if (!pts.has(e.pointerId)) { if (o.grab) cv.style.cursor = o.grab(k.ray(x, y)) ? 'move' : 'grab'; return; }
+      const [px, py] = pts.get(e.pointerId); pts.set(e.pointerId, [x, y]);
+      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; return; }
+      if (grabbed) { o.drag(k.ray(x, y)); k.render(); return; }
+      cv3.th -= (x - px) * 0.008; cv3.ph = clamp(cv3.ph - (y - py) * 0.006, 0.12, o.maxPhi || 1.52); k.render();
+    });
+    const up = e => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) { grabbed = false; cv.style.cursor = ''; } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    // materials: real-world finishes that read well under the studio light
+    // r128 reads a hex colour as linear; convert from sRGB so colours match the hex (else they look faded)
+    const lin = c => new T.Color(c).convertSRGBToLinear();
+    k.color = lin;
+    const std = (color, metalness, roughness, x) => new T.MeshStandardMaterial(Object.assign({color: lin(color), metalness, roughness}, x || {}));
+    const clear = {transparent: true, depthWrite: false, side: T.DoubleSide};
+    k.mat = {
+      paint: c => std(c, 0.25, 0.35), plastic: c => std(c, 0, 0.45), steel: std(0xc7cbd1, 1, 0.28), dark: std(0x2c3036, 0.6, 0.55),
+      brass: std(0xc99a46, 1, 0.3), copper: std(0xb8693a, 1, 0.35), rubber: std(0x1a1c1f, 0, 0.85), concrete: std(0x9a9a96, 0, 0.92),
+      glass: std(0xdfefff, 0, 0.05, Object.assign({opacity: 0.17}, clear)), water: std(0x1f96d8, 0.05, 0.08, Object.assign({opacity: 0.55}, clear)),
+      ghost: c => std(c, 0.2, 0.3, Object.assign({opacity: 0.16}, clear)), glow: c => new T.MeshBasicMaterial({color: lin(c)})
+    };
+    // part builders; every size is in scene units
+    k.box = (w, h, d, m) => new T.Mesh(new T.BoxGeometry(w, h, d), m);
+    k.cyl = (rad, h, m, seg) => new T.Mesh(new T.CylinderGeometry(rad, rad, h, seg || 40), m);
+    k.ball = (rad, m) => new T.Mesh(new T.SphereGeometry(rad, 32, 20), m);
+    k.setTube = (m, a, b) => { const A = v3(a), d = v3(b).sub(A); m.scale.set(1, d.length() / m.geometry.parameters.height, 1); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); return m; };
+    k.tube = (a, b, rad, m) => k.setTube(k.cyl(rad, 1, m, 28), a, b);   // a pipe, rod or strut from point a to point b
+    k.path = (...p) => { const c = new T.CurvePath(); p = p.map(v3); for (let i = 1; i < p.length; i++) c.add(new T.LineCurve3(p[i - 1], p[i])); return c; };
+    // point at fraction u (0..1) of a path; r128's CurvePath.getPointAt ignores its target argument, so copy
+    k.at = (path, u, target) => (target || new T.Vector3()).copy(path.getPointAt(clamp(u, 0, 1)));
+    k.shadows = g => { g.traverse(m => { if (m.isMesh && !m.material.transparent) { m.castShadow = m.receiveShadow = true; } }); return g; };
+    // drops(n, r): n small spheres (particles, molecules, cars) moved with put(i, point, scale) and coloured with col(i, hex); call done() each frame
+    k.drops = (n, rad) => {
+      const m = new T.InstancedMesh(new T.SphereGeometry(rad, 10, 8), new T.MeshStandardMaterial({roughness: 0.15}), n), d = new T.Object3D(), c = new T.Color();
+      m.instanceMatrix.setUsage(T.DynamicDrawUsage); for (let i = 0; i < n; i++) m.setColorAt(i, c.set(0x3aa0ff).convertSRGBToLinear());
+      return {mesh: m, put(i, p, s = 1) { d.position.copy(p); d.scale.setScalar(s); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }, col(i, hex) { m.setColorAt(i, c.set(hex).convertSRGBToLinear()); },
+        done() { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }};
+    };
+    // view: the orbit state that k.focus and page code may move; k.reset() puts all of it back to home
+    k.view = {tgt, cv3, home, homeTarget};
+    // kit tools (kit/*.js, only the ones this page calls): bind each to this scene's k
+    for (const [n, f] of Object.entries(KIT.k)) k[n] = (...a) => f(k, ...a);
+    return k;
+  }
+
+  const niceStep = r => { const p = Math.pow(10, Math.floor(Math.log10(r))), f = r / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rand = (seed = 1) => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const fmt = (n, dp = 0) => (+n).toLocaleString('en-US', {minimumFractionDigits: dp, maximumFractionDigits: dp});
+  return {color, stage, anim, controls, viz, drag, scene3d, clamp, lerp, rand, fmt, reduce, niceStep};
+})();
+</script>
+{{LIBS}}
+{{KIT}}
+<script>
+{
+{{VIZ_JS}}
+}
+</script>
+</body>
+</html>
