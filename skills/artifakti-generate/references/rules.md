@@ -73,8 +73,8 @@ These fail, usually without any message the visitor sees:
 
 ## The frame's height
 
-- On its page, the site's frame grows to show the whole visualization when it's up to **4 screens** tall, so the site's page scrolls and the frame doesn't. A taller page keeps a frame about one screen tall and scrolls inside it.
-- A page sized to the screen (`height: 100vh`) stays one screen tall. A page whose height grows with the screen's (a `100vh` section plus more below it) ends up scrolling inside the frame: give long pages heights that don't depend on `vh`.
+- On its page, the site's frame grows to show the whole visualization when it's up to **20 screens** tall, so the site's page scrolls and the frame doesn't. A taller page gets a frame 20 screens tall and scrolls inside it.
+- A page sized to the screen (`height: 100vh`) stays one screen tall. A page whose height grows with the screen's (a `100vh` or `min-height: 100vh` section plus more below it) keeps a frame about one screen tall and scrolls inside it: give long pages heights that don't depend on `vh`.
 
 ## Saving progress
 
