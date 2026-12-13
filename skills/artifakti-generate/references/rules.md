@@ -71,6 +71,11 @@ These fail, usually without any message the visitor sees:
 - **Pointer lock** (`requestPointerLock`, three.js's `PointerLockControls`): use dragging instead, such as three.js's `OrbitControls`.
 - **Camera, microphone, location, notifications, device motion and orientation** and other permissions.
 
+## The frame's height
+
+- On its page, the site's frame grows to show the whole visualization when it's up to **4 screens** tall, so the site's page scrolls and the frame doesn't. A taller page keeps a frame about one screen tall and scrolls inside it.
+- A page sized to the screen (`height: 100vh`) stays one screen tall. A page whose height grows with the screen's (a `100vh` section plus more below it) ends up scrolling inside the frame: give long pages heights that don't depend on `vh`.
+
 ## Saving progress
 
 - `localStorage` and `sessionStorage` work as usual in code, but the site stores the data for the page: up to **500 KB** per visualization, counted as the keys and values written as JSON text. Above that, `setItem` throws a `QuotaExceededError`, as a real browser does, so wrap saving in `try`/`catch`.
