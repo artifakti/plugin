@@ -149,6 +149,7 @@ If you are a subagent, return the path of the upload file and the suggested deta
    - **Tags:** three to six, lowercase
    - **Made with:** the AI tool used
 4. Mention anything the user should check themselves, such as facts you couldn't verify, before publishing.
+5. If Artifakti's connector is available (its `upload_visualization` tool is in your tools), offer to upload it: "Upload it to Artifakti as a draft?" If the user says yes, follow the artifakti-upload skill with the page and these details. Never publish it unless they ask.
 
 ## 7. Reply
 

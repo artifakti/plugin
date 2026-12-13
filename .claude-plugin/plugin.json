@@ -1,7 +1,7 @@
 {
   "name": "artifakti",
-  "version": "0.6.0",
-  "description": "Create interactive learning visualizations that follow Artifakti's rules.",
+  "version": "0.7.0",
+  "description": "Create interactive learning visualizations that follow Artifakti's rules, and upload them as drafts.",
   "author": { "name": "Artifakti" },
   "homepage": "https://artifakti.org",
   "license": "MIT",
